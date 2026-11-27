@@ -1,46 +1,39 @@
 import 'dart:async';
-
-/// One fake GPS reading.
-class GpsFix {
-  const GpsFix({required this.latitude, required this.longitude});
-
-  final double latitude;
-  final double longitude;
-}
+import 'dart:math';
 
 /// Timer-based GPS so the demo runs without a device location fix.
 class GpsSimulator {
-  final StreamController<GpsFix> _fixes = StreamController<GpsFix>.broadcast();
+  GpsSimulator({Random? random}) : _random = random ?? Random();
+
+  final Random _random;
+  final StreamController<({double lat, double lng})> _points =
+      StreamController<({double lat, double lng})>.broadcast();
   Timer? _timer;
-  var _step = 0;
+  double _lat = 26.8467;
+  double _lng = 80.9462;
+  var _hasEmitted = false;
 
-  Stream<GpsFix> get fixes => _fixes.stream;
-
-  /// First point is immediate so the list is not empty for three seconds.
-  void start() {
+  /// A new point every 3 seconds, beginning at Lucknow and then drifting.
+  Stream<({double lat, double lng})> start() {
     if (_timer != null) {
-      return;
+      return _points.stream;
     }
-    _emitFix();
-    _timer = Timer.periodic(const Duration(seconds: 3), (_) => _emitFix());
+    _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (_hasEmitted) {
+        // A small random step reads as a driver moving, not a fixed ruler line.
+        _lat += (_random.nextDouble() - 0.5) * 0.001;
+        _lng += (_random.nextDouble() - 0.5) * 0.001;
+      }
+      _hasEmitted = true;
+      if (!_points.isClosed) {
+        _points.add((lat: _lat, lng: _lng));
+      }
+    });
+    return _points.stream;
   }
 
   void stop() {
     _timer?.cancel();
     _timer = null;
-  }
-
-  void _emitFix() {
-    if (_fixes.isClosed) {
-      return;
-    }
-    // Nudge a fixed start point so each saved row is visibly different.
-    _fixes.add(
-      GpsFix(
-        latitude: 28.6139 + (_step * 0.0004),
-        longitude: 77.2090 + (_step * 0.0004),
-      ),
-    );
-    _step++;
   }
 }

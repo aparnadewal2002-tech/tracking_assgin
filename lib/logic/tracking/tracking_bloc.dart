@@ -26,7 +26,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
 
   final LocationRepository _repository;
   final GpsSimulator _gps;
-  StreamSubscription<GpsFix>? _fixSub;
+  StreamSubscription<({double lat, double lng})>? _fixSub;
   StreamSubscription<void>? _changeSub;
 
   Future<void> _onInitialized(
@@ -45,10 +45,9 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
 
   void _onStarted(TrackingStarted event, Emitter<TrackingState> emit) {
     emit(state.copyWith(isTracking: true));
-    _fixSub ??= _gps.fixes.listen((fix) {
-      add(LocationReceived(latitude: fix.latitude, longitude: fix.longitude));
+    _fixSub ??= _gps.start().listen((point) {
+      add(LocationReceived(latitude: point.lat, longitude: point.lng));
     });
-    _gps.start();
   }
 
   Future<void> _onStopped(
