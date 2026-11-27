@@ -1,30 +1,53 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:tracking/main.dart';
+import 'package:tracking/data/models/location_record.dart';
+import 'package:tracking/ui/widgets/location_tile.dart';
+import 'package:tracking/ui/widgets/status_card.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('status card shows tracking, counts, and syncing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: StatusCard(
+            isTracking: true,
+            isOnline: false,
+            pendingCount: 2,
+            syncedCount: 1,
+            isSyncing: true,
+            lastSyncMessage: 'no connection',
+          ),
+        ),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Tracking'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text('Pending: 2'), findsOneWidget);
+    expect(find.text('Synced: 1'), findsOneWidget);
+    expect(find.text('Syncing…'), findsOneWidget);
+    expect(find.text('no connection'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('location tile marks pending and shows retries', (tester) async {
+    final record = LocationRecord(
+      id: 'tile-1',
+      latitude: 28.6139,
+      longitude: 77.209,
+      timestamp: DateTime.utc(2026, 11, 27, 12, 30, 15),
+      retryCount: 2,
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: LocationTile(record: record)),
+      ),
+    );
+
+    expect(find.text('28.61390, 77.20900'), findsOneWidget);
+    expect(find.byIcon(Icons.schedule), findsOneWidget);
+    expect(find.text('Retries 2'), findsOneWidget);
   });
 }

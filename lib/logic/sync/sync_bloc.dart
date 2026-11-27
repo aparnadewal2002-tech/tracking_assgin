@@ -25,7 +25,6 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     on<SyncRetryRequested>(_onRetryRequested);
     on<SimulateOfflineToggled>(_onSimulateOfflineToggled);
     on<PendingCountRefreshed>(_onPendingCountRefreshed);
-    add(const SyncInitialized());
   }
 
   final LocationRepository _repository;
@@ -54,7 +53,13 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     if (emit.isDone) {
       return;
     }
-    emit(state.copyWith(pendingCount: pendingCount, isOnline: isOnline));
+    emit(
+      state.copyWith(
+        pendingCount: pendingCount,
+        isOnline: isOnline,
+        simulateOffline: _connectivity.forceOffline,
+      ),
+    );
   }
 
   void _onConnectivityChanged(
@@ -90,6 +95,9 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     );
     if (!result.success && pendingCount > 0) {
       add(const SyncRetryRequested());
+    } else if (result.success && pendingCount > 0) {
+      // A point saved during the upload is still pending. Send it now.
+      add(const SyncRequested());
     }
   }
 
@@ -111,13 +119,17 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     add(const SyncRequested());
   }
 
-  void _onSimulateOfflineToggled(
+  Future<void> _onSimulateOfflineToggled(
     SimulateOfflineToggled event,
     Emitter<SyncState> emit,
-  ) {
+  ) async {
     _connectivity.forceOffline = event.value;
     _api.simulateOffline = event.value;
-    emit(state.copyWith(isOnline: !event.value));
+    await _repository.rememberSimulateOffline(event.value);
+    if (emit.isDone) {
+      return;
+    }
+    emit(state.copyWith(isOnline: !event.value, simulateOffline: event.value));
     if (!event.value) {
       add(const SyncRequested());
     }
@@ -131,7 +143,13 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     if (emit.isDone) {
       return;
     }
+    final grew = pendingCount > state.pendingCount;
+    final shouldSync = grew && state.isOnline && !state.isSyncing;
     emit(state.copyWith(pendingCount: pendingCount));
+    // A new point saved while online should upload without another button tap.
+    if (shouldSync) {
+      add(const SyncRequested());
+    }
   }
 
   @override

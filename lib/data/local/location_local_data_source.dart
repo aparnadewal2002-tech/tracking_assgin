@@ -13,18 +13,15 @@ class LocationLocalDataSource {
     final dir = await getDatabasesPath();
     _db = await openDatabase(
       join(dir, 'locations.db'),
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE locations (
-            id TEXT PRIMARY KEY,
-            latitude REAL NOT NULL,
-            longitude REAL NOT NULL,
-            timestamp INTEGER NOT NULL,
-            is_synced INTEGER NOT NULL,
-            retry_count INTEGER NOT NULL
-          )
-        ''');
+        await _createLocations(db);
+        await _createSettings(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createSettings(db);
+        }
       },
     );
   }
@@ -96,4 +93,51 @@ class LocationLocalDataSource {
   Future<void> clearAll() async {
     await _database.delete('locations');
   }
+
+  /// The demo switch must survive a restart, or pending rows would look
+  /// online again and the "still orange after relaunch" check would not hold.
+  Future<void> setSimulateOffline(bool value) async {
+    await _database.insert('settings', {
+      'key': _simulateOfflineKey,
+      'value': value ? 1 : 0,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<bool> getSimulateOffline() async {
+    final rows = await _database.query(
+      'settings',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: const [_simulateOfflineKey],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return false;
+    }
+    return rows.first['value'] == 1;
+  }
+}
+
+const _simulateOfflineKey = 'simulate_offline';
+
+Future<void> _createLocations(Database db) {
+  return db.execute('''
+    CREATE TABLE locations (
+      id TEXT PRIMARY KEY,
+      latitude REAL NOT NULL,
+      longitude REAL NOT NULL,
+      timestamp INTEGER NOT NULL,
+      is_synced INTEGER NOT NULL,
+      retry_count INTEGER NOT NULL
+    )
+  ''');
+}
+
+Future<void> _createSettings(Database db) {
+  return db.execute('''
+    CREATE TABLE settings (
+      key TEXT PRIMARY KEY,
+      value INTEGER NOT NULL
+    )
+  ''');
 }

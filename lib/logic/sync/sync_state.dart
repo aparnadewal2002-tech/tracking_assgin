@@ -7,6 +7,7 @@ class SyncState extends Equatable {
     this.pendingCount = 0,
     this.lastSyncMessage = '',
     this.retryAttempt = 0,
+    this.simulateOffline = false,
   });
 
   final bool isOnline;
@@ -14,6 +15,7 @@ class SyncState extends Equatable {
   final int pendingCount;
   final String lastSyncMessage;
   final int retryAttempt;
+  final bool simulateOffline;
 
   SyncState copyWith({
     bool? isOnline,
@@ -21,6 +23,7 @@ class SyncState extends Equatable {
     int? pendingCount,
     String? lastSyncMessage,
     int? retryAttempt,
+    bool? simulateOffline,
   }) {
     return SyncState(
       isOnline: isOnline ?? this.isOnline,
@@ -28,6 +31,7 @@ class SyncState extends Equatable {
       pendingCount: pendingCount ?? this.pendingCount,
       lastSyncMessage: lastSyncMessage ?? this.lastSyncMessage,
       retryAttempt: retryAttempt ?? this.retryAttempt,
+      simulateOffline: simulateOffline ?? this.simulateOffline,
     );
   }
 
@@ -38,5 +42,6 @@ class SyncState extends Equatable {
     pendingCount,
     lastSyncMessage,
     retryAttempt,
+    simulateOffline,
   ];
 }

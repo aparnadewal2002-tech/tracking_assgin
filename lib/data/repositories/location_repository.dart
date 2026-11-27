@@ -51,6 +51,19 @@ class LocationRepository {
     return _local.getPendingCount();
   }
 
+  /// Newest first. The screen lists these without touching the database.
+  Future<List<LocationRecord>> getAll() {
+    return _local.getAll();
+  }
+
+  Future<void> rememberSimulateOffline(bool value) {
+    return _local.setSimulateOffline(value);
+  }
+
+  Future<bool> readSimulateOffline() {
+    return _local.getSimulateOffline();
+  }
+
   Future<SyncResult> syncPending() async {
     if (!await _connectivity.isOnline()) {
       const result = SyncResult(
