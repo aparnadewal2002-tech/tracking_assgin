@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<title>Driver Location Tracking — Assessment Plan</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 18mm 15mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Segoe UI", "Nirmala UI", sans-serif;
+      font-size: 10px;
+      color: #6b7280;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: #1c2430;
+    font-family: "Nirmala UI", "Segoe UI", sans-serif;
+    font-size: 12.5px;
+    line-height: 1.55;
+    background: white;
+  }
+
+  h1, h2, h3 { line-height: 1.25; margin: 0 0 8px; color: #16324f; }
+  h1 { font-size: 22px; }
+  h2 {
+    font-size: 16px;
+    margin-top: 22px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #16324f;
+    break-after: avoid;
+  }
+  h3 { font-size: 13.5px; margin-top: 14px; break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 4px 0 10px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  strong { color: #12283f; }
+
+  .cover {
+    break-after: page;
+    min-height: 250mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kicker {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: #3d6d99;
+    font-weight: 700;
+  }
+  .cover h1 { font-size: 32px; margin: 10px 0 8px; }
+  .subtitle { font-size: 15px; color: #3c4a5a; margin-bottom: 18px; }
+  .rule { height: 4px; width: 72px; background: #16324f; margin: 12px 0 18px; }
+
+  .meta {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 4px 12px;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .meta span { color: #5c6b7a; }
+
+  .goals {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .goal {
+    border: 1px solid #d5deea;
+    background: #f6f9fc;
+    padding: 10px 12px;
+    break-inside: avoid;
+  }
+  .goal b { display: block; color: #16324f; margin-bottom: 2px; }
+
+  .note, .say, .warn {
+    break-inside: avoid;
+    padding: 10px 12px;
+    margin: 10px 0 12px;
+    border-left: 4px solid #16324f;
+    background: #f4f7fb;
+  }
+  .say { border-left-color: #1b7f4e; background: #f3faf6; }
+  .say .label, .note .label, .warn .label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .say .label { color: #1b7f4e; }
+  .note .label { color: #16324f; }
+  .warn { border-left-color: #9a6700; background: #fff8ee; }
+  .warn .label { color: #9a6700; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    break-inside: avoid;
+    font-size: 12px;
+  }
+  th, td {
+    border: 1px solid #d5deea;
+    padding: 6px 8px;
+    vertical-align: top;
+    text-align: left;
+  }
+  th { background: #16324f; color: white; font-weight: 600; }
+  tr:nth-child(even) td { background: #f6f9fc; }
+
+  code, .path {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+    background: #eef2f6;
+    padding: 0 3px;
+  }
+  pre {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    background: #f4f7fb;
+    border: 1px solid #d5deea;
+    padding: 10px 12px;
+    margin: 8px 0 12px;
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 10px 0 14px;
+    break-inside: avoid;
+  }
+  .box {
+    border: 1px solid #16324f;
+    padding: 7px 10px;
+    break-inside: avoid;
+  }
+  .box b { color: #16324f; }
+  .box span { display: block; color: #3c4a5a; font-size: 11.5px; }
+  .arrow {
+    text-align: center;
+    color: #16324f;
+    font-size: 14px;
+    line-height: 1.1;
+    margin: 1px 0;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .steps { margin: 8px 0 12px; padding: 0; list-style: none; }
+  .steps li {
+    break-inside: avoid;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 8px;
+    margin: 0 0 8px;
+  }
+  .num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #16324f;
+    color: white;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .steps p { margin: 0; }
+
+  .q { break-inside: avoid; margin: 0 0 10px; }
+  .q b { color: #16324f; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="kicker">Flutter assessment · study plan</div>
+    <h1>Driver location tracking<br>aur offline synchronization</h1>
+    <div class="rule"></div>
+    <p class="subtitle">BLoC architecture, local storage, mock REST API, retry, aur duplicate prevention. Yeh document app ka plan hai. Isme code implement nahi hai.</p>
+    <div class="meta">
+      <span>Stack</span><div>Flutter, BLoC, SQLite, mock HTTP client</div>
+      <span>Time box</span><div>60–90 minutes. Production app nahi, chhota assessment.</div>
+      <span>Project</span><div>tracking — abhi blank Flutter counter app hai</div>
+      <span>Date</span><div>27 November 2026</div>
+    </div>
+
+    <div class="goals">
+      <div class="goal"><b>1. Location tracking</b>Start aur stop. Simulated GPS points. Status aur saved list screen par.</div>
+      <div class="goal"><b>2. Offline storage</b>Net na ho to point local save. App band karke kholo to pending rows ab bhi hon.</div>
+      <div class="goal"><b>3. Automatic sync</b>Net aate hi pending records mock API par jaayen. Fail hone par retry. Same id do baar submit na ho.</div>
+      <div class="goal"><b>4. Architecture + test</b>UI, storage, business logic, aur API alag. Kam az kam ek automated test.</div>
+    </div>
+  </div>
+  <p style="color:#5c6b7a;font-size:12px;">Neeche har faisle ka reason hai, taaki interview mein aap file ka naam lekar bata sako woh kyun maujood hai.</p>
+</section>
+
+<h2>1. Interview ka pehla jawab</h2>
+<p>Shuruat mein poora architecture mat kholo. Pehle yeh chhota flow bolo, phir woh layer kholo jo woh pooche.</p>
+<div class="say">
+  <span class="label">English mein aise bolo</span>
+  The screen only sends events to a BLoC. The BLoC asks a repository to save each GPS point. The repository writes the point to SQLite first, with a stable id and status pending. If the device is online, it POSTs that same record to a mock API. The row becomes synced only after a success response. If the network is down or the server returns an error, the row stays pending and a later sync retries the same id. After a restart, SQLite still has the pending rows, and the BLoC loads them on startup.
+</div>
+<p>Iska seedha matlab: pehle disk, phir network. Success ke bagair synced mark nahi hota. Id kabhi change nahi hoti, isliye retry nayi copy nahi banata.</p>
+
+<h2>2. Is exercise mein kya banana hai</h2>
+<p>Company do purani Flutter apps maintain karti hai, jinme driver ki live location aur offline sync hai. Yeh chhota app unhi do skills ko dikhane ke liye hai.</p>
+<table>
+  <tr><th>Cheez</th><th>Is plan mein</th></tr>
+  <tr><td>GPS</td><td>Simulated. Har 3 second ek latitude/longitude. Desktop aur emulator par bina phone ke chalega. Production mein isi jagah <code>geolocator</code> aayega.</td></tr>
+  <tr><td>Backend</td><td>Koi alag server nahi. App ke andar mock HTTP client, jo 200 aur 500 deta hai.</td></tr>
+  <tr><td>Screen</td><td>Ek page. Start, stop, online/offline switch, list, pending/synced count.</td></tr>
+  <tr><td>State</td><td>Ek <code>TrackingBloc</code>. Events aur states alag files mein.</td></tr>
+  <tr><td>Storage</td><td>SQLite. App kill ke baad bhi rows rehti hain.</td></tr>
+  <tr><td>Test</td><td>Repository par. Offline save, restart, sync, retry, duplicate.</td></tr>
+  <tr><td>Background GPS</td><td>Sirf README mein explanation. Service ka code nahi, assessment yeh maangta hai.</td></tr>
+</table>
+<div class="note">
+  <span class="label">Junior structure kyun</span>
+  Use-case class har action ke liye, <code>get_it</code>, aur <code>freezed</code> is exercise mein nahi. Teen clear layers kaafi hain. Aap har file ka ek kaam bata sakte ho. Zyada layers interview mein yaad nahi rehti, aur reviewer bhi 90 minute ke app mein wahi dhundhta hai: alag UI, alag logic, alag storage, alag API.
+</div>
+
+<h2>3. Char layers</h2>
+<p>Data neeche se upar aata hai. Screen seedha database ya HTTP nahi chhuti.</p>
+<div class="flow">
+  <div class="box"><b>TrackingPage</b><span>Buttons aur list. Sirf event bhejti hai aur state dikhati hai.</span></div>
+  <div class="arrow">↓ event &nbsp;&nbsp; ↑ state</div>
+  <div class="box"><b>TrackingBloc</b><span>Start, stop, connectivity, sync. SQLite ka SQL aur HTTP ka URL yahan nahi hai.</span></div>
+  <div class="arrow">↓</div>
+  <div class="box"><b>LocationRepository</b><span>Rule: uuid banao, pehle local save, online ho to upload, 200 par synced, warna pending.</span></div>
+  <div class="arrow">↓</div>
+  <div class="split">
+    <div class="box"><b>SQLite data source</b><span>Insert, pending list, status update. Restart ke baad yahi padhta hai.</span></div>
+    <div class="box"><b>Mock remote source</b><span>POST /locations. 200, 500, aur same id par duplicate ignore.</span></div>
+  </div>
+</div>
+<table>
+  <tr><th>Layer</th><th>Interview line</th></tr>
+  <tr><td>Page</td><td>The widget sends events. It does not know how storage works.</td></tr>
+  <tr><td>BLoC</td><td>The bloc owns the flow. It does not contain SQL or HTTP.</td></tr>
+  <tr><td>Repository</td><td>The business rule is save first, upload second, mark synced only after success.</td></tr>
+  <tr><td>Local source</td><td>SQLite keeps pending rows after the process dies.</td></tr>
+  <tr><td>Remote source</td><td>The mock speaks in status codes, so a real URL later replaces only this class.</td></tr>
+</table>
+
+<h2>4. Folder structure</h2>
+<p>Feature ke andar layers. <code>tracking</code> ek hi feature hai, isliye alag <code>core</code> package nahi.</p>
+<pre>lib/
+  main.dart
+  app.dart
+  features/tracking/
+    data/
+      models/location_record.dart
+      local/location_local_data_source.dart
+      remote/location_remote_data_source.dart
+      location_repository.dart
+    location/simulated_location_source.dart
+    connectivity/connectivity_controller.dart
+    presentation/
+      bloc/tracking_event.dart
+      bloc/tracking_state.dart
+      bloc/tracking_bloc.dart
+      pages/tracking_page.dart
+test/
+  location_repository_test.dart
+README.md</pre>
+<table>
+  <tr><th>File</th><th>Ek kaam</th></tr>
+  <tr><td><code>main.dart</code></td><td>Database kholta hai, mock client, repository, aur bloc banakar app ko deta hai. Wiring yahin, logic nahi.</td></tr>
+  <tr><td><code>app.dart</code></td><td><code>MaterialApp</code> aur home page.</td></tr>
+  <tr><td><code>location_record.dart</code></td><td>Ek saved point: id, lat, lng, time, status, retryCount.</td></tr>
+  <tr><td><code>location_local_data_source.dart</code></td><td>SQLite table. Insert, saari rows, sirf pending, status update.</td></tr>
+  <tr><td><code>location_remote_data_source.dart</code></td><td>JSON body banati hai aur mock client se status code leti hai.</td></tr>
+  <tr><td><code>location_repository.dart</code></td><td>Capture aur syncPending. Yahi offline rule hai.</td></tr>
+  <tr><td><code>simulated_location_source.dart</code></td><td>Start par har 3 second ek point. Stop par stream band.</td></tr>
+  <tr><td><code>connectivity_controller.dart</code></td><td>Online ya offline. Screen ka switch isi ko badalta hai.</td></tr>
+  <tr><td><code>tracking_event.dart</code></td><td>User aur system kya karte hain: start, stop, tick, sync.</td></tr>
+  <tr><td><code>tracking_state.dart</code></td><td>Screen ko kya chahiye: status, online, list, error.</td></tr>
+  <tr><td><code>tracking_bloc.dart</code></td><td>Event aaya, repository call hui, naya state emit hua.</td></tr>
+  <tr><td><code>tracking_page.dart</code></td><td>BlocBuilder se UI.</td></tr>
+  <tr><td><code>location_repository_test.dart</code></td><td>Fake database aur fake API se sync rules.</td></tr>
+</table>
+
+<h2>5. Ek record kaisa dikhta hai</h2>
+<p>Har GPS update ek row hai. Id us waqt banti hai jab point capture hota hai, upload se pehle.</p>
+<table>
+  <tr><th>Field</th><th>Matlab</th></tr>
+  <tr><td><code>id</code></td><td>UUID. Primary key. Retry par yahi id jaati hai. Kabhi regenerate nahi.</td></tr>
+  <tr><td><code>latitude</code>, <code>longitude</code></td><td>Simulated point.</td></tr>
+  <tr><td><code>capturedAt</code></td><td>Point bana us waqt ka time. Upload ka time nahi.</td></tr>
+  <tr><td><code>status</code></td><td><code>pending</code> ya <code>synced</code>.</td></tr>
+  <tr><td><code>retryCount</code></td><td>Kitni baar upload fail hua. Screen par dikhane aur test ke liye.</td></tr>
+</table>
+<p>SQLite table ka naam <code>location_records</code>. <code>id</code> primary key hone se same id ki doosri local row insert hi nahi hoti.</p>
+
+<h2>6. Ek point ka pura flow</h2>
+<ol class="steps">
+  <li><div class="num">1</div><p><b>Start.</b> User Start dabata hai. Page <code>TrackingStarted</code> bhejti hai. Bloc simulated source chalu karta hai.</p></li>
+  <li><div class="num">2</div><p><b>Tick.</b> Har 3 second source ek coordinate deta hai. Bloc use repository ko deta hai, khud row nahi banata.</p></li>
+  <li><div class="num">3</div><p><b>Id aur save.</b> Repository uuid banati hai, status <code>pending</code>, aur SQLite mein insert karti hai. Network se pehle. App isi moment crash ho to point phir bhi disk par hai.</p></li>
+  <li><div class="num">4</div><p><b>Online ho to upload.</b> Remote source <code>POST /locations</code> jaisa call karti hai. Body mein wahi id, lat, lng, capturedAt.</p></li>
+  <li><div class="num">5</div><p><b>200.</b> Repository status <code>synced</code> likhti hai. Bloc list dubara padh kar screen update karta hai. Badge Synced.</p></li>
+  <li><div class="num">6</div><p><b>Offline ya 500.</b> Upload hota nahi, ya fail hota hai. Row <code>pending</code> rehti hai. 500 par <code>retryCount</code> ek badhta hai.</p></li>
+  <li><div class="num">7</div><p><b>Net wapas.</b> Switch online hote hi bloc <code>SyncRequested</code> bhejta hai. Repository sirf pending rows nikal kar ek-ek karke bhejti hai.</p></li>
+  <li><div class="num">8</div><p><b>App dubara khulti hai.</b> Bloc start par saari rows SQLite se padhta hai. Jo pending thi, pending dikhti hai, phir sync chalta hai agar online ho.</p></li>
+</ol>
+<div class="note">
+  <span class="label">Save first kyun</span>
+  Agar pehle API call karo aur beech mein app band ho jaye, point kho jaata hai. Pehle SQLite likhne se point ya to pending rehta hai ya synced. Beech ki koi teesri halat nahi, jisme point sirf memory mein ho.
+</div>
+
+<h2>7. API nahi hai — mock kaise kaam karega</h2>
+<p>Assessment kehta hai mock REST theek hai. Isliye ngrok, Firebase, ya alag backend repo nahi. Server ka role app ke andar ek class nibhati hai.</p>
+<p>Repository ko lagta hai woh HTTP call kar rahi hai. Remote data source JSON body banati hai aur client se status code maangti hai. Mock client memory mein ek set rakhta hai: kaun si id accept ho chuki hai. Bahar koi packet nahi jaata.</p>
+<p><b>Body jo “server” tak jaati hai</b></p>
+<pre>{
+  "id": "stable-uuid",
+  "latitude": 28.6139,
+  "longitude": 77.2090,
+  "capturedAt": "2026-11-27T16:30:00Z"
+}</pre>
+<table>
+  <tr><th>Halat</th><th>Mock ka jawab</th><th>Repository</th></tr>
+  <tr><td>Yeh id pehli baar</td><td><code>200</code>. Id set mein add.</td><td>Row synced.</td></tr>
+  <tr><td>Wahi id dubara</td><td><code>200</code>. Set mein doosri copy nahi.</td><td>Row synced. Server par record ek hi.</td></tr>
+  <tr><td>Fail-next switch on</td><td><code>500</code>. Set change nahi.</td><td>Pending rehti hai, retryCount +1.</td></tr>
+  <tr><td>Offline switch</td><td>Call hoti hi nahi.</td><td>Sirf SQLite pending.</td></tr>
+</table>
+<p>Screen par do switches isliye hain taaki reviewer Wi-Fi band kiye bina offline aur retry dono dekh sake. “Simulate offline” call ko rokta hai. “Fail next upload” ek baar 500 deta hai, agli call 200. Production mein offline signal <code>connectivity_plus</code> dega. Is assessment mein switch kaafi hai, kyunki demo aur test usi se likhe jaate hain.</p>
+<div class="say">
+  <span class="label">English mein aise bolo</span>
+  There is no backend in this exercise. The remote data source still builds a JSON body and reads a status code. The client is an in-memory mock: 200 means accepted, 500 means retry later, and a repeated id returns 200 without storing a second record. The repository does not know the server is fake. A real base URL later would replace only that client.
+</div>
+<p>Mock ka set process ke saath mit jaata hai. SQLite nahi mitta. Isliye restart ke baad synced rows dubara upload ke liye queue mein aati hi nahi — local status unhe rokta hai. Jo pending reh gayi, nayi id ke saath nahi, purani id ke saath jaati hai.</p>
+
+<h2>8. Duplicate do jagah rukta hai</h2>
+<table>
+  <tr><th>Jagah</th><th>Kaise</th></tr>
+  <tr><td>Phone</td><td>UUID ek baar, insert se pehle. SQLite primary key same id dubara likhne nahi deti. Sync query sirf <code>status = pending</code> leti hai, synced row phir se nahi jaati.</td></tr>
+  <tr><td>Mock server</td><td>Accept ki hui ids ka set. Doosri POST usi id ki 200 deti hai aur naya record nahi banati.</td></tr>
+</table>
+<p><b>Woh case jisme sirf server wali lock kaam aati hai:</b> mock ne id rakh li, par response app tak pahunchne se pehle connection toot gaya. Local row ab bhi pending hai, kyunki synced tab likha jaata hai jab 200 mil jaaye. Agli sync wahi id bhejegi. Mock use pehle se jaanta hai, isliye list mein doosri copy nahi.</p>
+<div class="say">
+  <span class="label">English mein aise bolo</span>
+  The id is created once, before the first network call, and it is the primary key. Retries send that same id. The mock API treats the id as an idempotency key, so a second POST does not create a second location.
+</div>
+
+<h2>9. Retry</h2>
+<p>Retry ka matlab naya point banana nahi hai. Wahi pending row dubara bhejni hai.</p>
+<ul>
+  <li>Har naye point ke turant baad, agar online ho.</li>
+  <li>Jab switch offline se online ho.</li>
+  <li>Jab app khule aur online ho.</li>
+  <li>User Sync / Retry dabaye.</li>
+</ul>
+<p>Ek sync mein pending rows ek-ek karke jaati hain. 200 wali synced. 500 wali pending, retryCount badhta hai, agli row par chalte hain. Agli sync phir se sirf pending uthati hai. Synced row dobara client nahi bhejta.</p>
+
+<h2>10. BLoC: events aur state</h2>
+<p>Ek hi bloc. Screen ek state padhti hai, kai alag streams nahi.</p>
+<table>
+  <tr><th>Event</th><th>Kaun bhejta hai</th><th>Bloc kya karta hai</th></tr>
+  <tr><td><code>TrackingStarted</code></td><td>Start button</td><td>GPS source start. State: tracking.</td></tr>
+  <tr><td><code>TrackingStopped</code></td><td>Stop button</td><td>Source band. Bachi hui pending sync, agar online.</td></tr>
+  <tr><td><code>LocationReceived</code></td><td>GPS stream</td><td>Repository.capture. Phir list reload.</td></tr>
+  <tr><td><code>ConnectivityChanged</code></td><td>Online switch</td><td>Online flag. Online bante hi sync.</td></tr>
+  <tr><td><code>SyncRequested</code></td><td>App start, switch, button</td><td>repository.syncPending, phir list reload.</td></tr>
+  <tr><td><code>FailNextUploadToggled</code></td><td>Demo switch</td><td>Mock ko batao agli call 500 de.</td></tr>
+</table>
+<p>State mein yeh fields: <code>isTracking</code>, <code>isOnline</code>, <code>records</code>, <code>pendingCount</code>, <code>lastError</code>. <code>Equatable</code> se same state dobara rebuild na kare. Freezed nahi, kyunki simple class aap khud explain kar sakte ho.</p>
+<p>App start par bloc khud <code>SyncRequested</code> chalata hai. Isse restart wala pending data bina extra button ke dikhta hai, aur online ho to upload bhi ho jaata hai.</p>
+
+<h2>11. Screen</h2>
+<ul>
+  <li>Title: Driver tracking.</li>
+  <li>Chip: Tracking ya Stopped.</li>
+  <li>Chip: Online ya Offline.</li>
+  <li>Switch: Simulate offline.</li>
+  <li>Switch: Fail next upload.</li>
+  <li>Buttons: Start, Stop.</li>
+  <li>Text: pending count aur synced count.</li>
+  <li>List: time, latitude, longitude, badge Pending ya Synced, retry count agar 0 se bada ho.</li>
+</ul>
+<p>Map, login, payment, aur background service is screen par nahi. Assessment unhe nahi maangta. GPS fake hone ki wajah README mein likhi hai: reviewer Windows par bhi flow chala sake.</p>
+
+<h2>12. Packages</h2>
+<table>
+  <tr><th>Package</th><th>Kyun</th></tr>
+  <tr><td><code>flutter_bloc</code></td><td>Event, state, aur UI alag. Assessment BLoC ya Cubit maangta hai. Yahan BLoC, kyunki events naam se flow dikhta hai.</td></tr>
+  <tr><td><code>equatable</code></td><td>State compare, extra rebuild kam.</td></tr>
+  <tr><td><code>sqflite</code> + <code>path</code> + <code>path_provider</code></td><td>Rows file mein. Process marne par data rehta hai. Shared preferences list ke liye kamzor padta hai.</td></tr>
+  <tr><td><code>uuid</code></td><td>Stable id, capture ke time.</td></tr>
+  <tr><td><code>http</code></td><td>Remote source POST shape use karti hai. Mock usi client ki jagah lagta hai.</td></tr>
+  <tr><td><code>bloc_test</code> (dev)</td><td>Zarurat ho to bloc test. Primary test repository ka hai.</td></tr>
+</table>
+<p><code>main.dart</code> khud objects banata hai aur <code>BlocProvider</code> ko deta hai. Alag dependency-injection package nahi. Interview line: construction is visible in main, so a reader can see every dependency in one place.</p>
+
+<h2>13. Automated test</h2>
+<p>Ek file: <code>test/location_repository_test.dart</code>. Widget test nahi, kyunki rule repository mein hai. Test mein memory wala local source aur wahi mock client. Production repository class same hai, andar SQLite swap hota hai.</p>
+<table>
+  <tr><th>#</th><th>Test</th><th>Pass ka matlab</th></tr>
+  <tr><td>1</td><td>Offline capture</td><td>Row pending hai, API call 0.</td></tr>
+  <tr><td>2</td><td>Naya repository, same store</td><td>Restart ke baad bhi pending row milti hai.</td></tr>
+  <tr><td>3</td><td>Online sync</td><td>API 1 baar, status synced.</td></tr>
+  <tr><td>4</td><td>Doosri sync</td><td>API dubara call nahi hoti.</td></tr>
+  <tr><td>5</td><td>Pehli call 500, doosri 200</td><td>Beech mein pending aur retryCount 1. Ant mein synced.</td></tr>
+  <tr><td>6</td><td>Same id do baar, pehli “success” par bhi client ne synced na likha ho</td><td>Server list mein record 1. Doosri call bhi 200, copy nahi badhti.</td></tr>
+</table>
+<div class="say">
+  <span class="label">English mein aise bolo</span>
+  I test the repository with a fake database and a fake API, so the test does not need a device. The production code uses the same repository with SQLite and the mock HTTP client.
+</div>
+
+<h2>14. Background GPS — README ka hissa, code nahi</h2>
+<p>Assessment continuous tracking ka explanation maangta hai jab app minimize ho, screen lock ho, net kate, ya user app force-close kare. Service likhni nahi hai. Jawab honest rakho: force-close ke baad har second GPS ki guarantee mat dena.</p>
+
+<h3>Android</h3>
+<ul>
+  <li><b>App khuli ho.</b> Fused location provider se updates.</li>
+  <li><b>Minimize ya lock.</b> Foreground service, ek chalti hui notification ke saath. Permissions: fine location, Android 10+ par background location. Android 14 par foreground service type <code>location</code>.</li>
+  <li><b>Net kate.</b> Points local database mein likhte raho. Network aate hi wahi pending queue upload ho. WorkManager network constraint ke saath yahi kaam karta hai agar process zinda na ho.</li>
+  <li><b>Force stop.</b> Service ruk jaati hai. User jab tak app khud na khole, Android use wapas start nahi karta. Jo rows pehle SQLite mein thi, woh safe rehti hain aur next open par sync hoti hain.</li>
+</ul>
+
+<h3>iOS</h3>
+<ul>
+  <li><b>Permission.</b> Background tracking ke liye Always location. <code>Info.plist</code> mein <code>UIBackgroundModes</code> = <code>location</code>. <code>allowsBackgroundLocationUpdates = true</code>. System blue location indicator dikhata hai.</li>
+  <li><b>Minimize ya lock.</b> <code>CLLocationManager</code> updates tab tak chalte hain jab tak iOS allow kare.</li>
+  <li><b>Net kate.</b> Wahi rule: local save. <code>NWPathMonitor</code> jab network satisfied bole, pending upload.</li>
+  <li><b>Force-close.</b> Continuous GPS guarantee nahi. Significant location change kabhi-kabhi app ko background mein jaga deta hai. Woh har 3 second wala tracking nahi hota. Pending points next launch par sync hote hain.</li>
+</ul>
+<div class="say">
+  <span class="label">English mein aise bolo</span>
+  While the app is minimized or the screen is locked, Android uses a location foreground service and iOS uses the location background mode. Points are written locally if the network drops, and the pending queue flushes when connectivity returns. After a force-close, I do not promise continuous GPS. Android will not restart a force-stopped app, and iOS will not keep high-frequency updates running. Rows already stored in SQLite are still uploaded on the next launch.
+</div>
+
+<h2>15. README mein kya likhna hai</h2>
+<ul>
+  <li>App kya dikhati hai, 5 lines.</li>
+  <li><code>flutter pub get</code>, <code>flutter run</code>, <code>flutter test</code>.</li>
+  <li>Folder aur char layers.</li>
+  <li>Save-first aur stable id.</li>
+  <li>Mock API: 200, 500, duplicate id. Alag server kyun nahi.</li>
+  <li>Simulated GPS kyun.</li>
+  <li>Section 14 wala Android aur iOS explanation.</li>
+  <li>Demo ke 6 steps.</li>
+</ul>
+
+<h2>16. Banane ka order</h2>
+<p>Jab coding shuru ho, yeh order test ko pehle sach karta hai.</p>
+<ol>
+  <li>Model, memory local source, repository, aur <code>location_repository_test.dart</code>. Pehle test fail, phir pass.</li>
+  <li>Mock client: 200, 500, same id par ek hi record.</li>
+  <li>SQLite source, same methods jo memory source deti hai.</li>
+  <li><code>TrackingBloc</code>, simulated GPS, offline switch.</li>
+  <li>Ek screen.</li>
+  <li>README.</li>
+</ol>
+
+<h2>17. Ek minute ka demo</h2>
+<ol>
+  <li>Start. Points Synced dikhein, kyunki online hai.</li>
+  <li>Simulate offline on. Do naye points Pending.</li>
+  <li>App band karke kholo. Woh do Pending ab bhi list mein.</li>
+  <li>Offline switch off. Dono Synced ho jaayen, bina dubara id badle.</li>
+  <li>Fail next upload on. Ek point Pending, retry 1. Switch off, sync, phir Synced.</li>
+  <li>Terminal mein <code>flutter test</code> pass dikhao.</li>
+</ol>
+
+<h2>18. Jo sawal lagbhag pakka aayenge</h2>
+
+<div class="q">
+  <p><b>BLoC kyun, setState kyun nahi?</b></p>
+  <p>Screen, flow, aur database alag test ho sakein. Event ka naam batata hai kya hua: start, tick, sync. setState mein yeh teen cheezein ek hi widget class mein atak jaati hain.</p>
+  <div class="say"><span class="label">English</span>BLoC keeps the UI free of storage and HTTP. Each user action is an event, so the flow is easy to follow and the repository can be tested without the widget.</div>
+</div>
+
+<div class="q">
+  <p><b>Repository aur data source mein farq?</b></p>
+  <p>Data source ek jagah se padhti ya likhti hai: ya to SQLite, ya to HTTP. Repository faisla karti hai kab local likhna hai aur kab upload, aur kab status badalna hai.</p>
+</div>
+
+<div class="q">
+  <p><b>Asli API kal mil jaye to kya todega?</b></p>
+  <p>Remote client. Body aur id wahi rahenge. Bloc, page, aur SQLite schema nahi badlenge. Base URL aur asli headers usi client mein aayenge.</p>
+</div>
+
+<div class="q">
+  <p><b>Offline hone ka pata kaise?</b></p>
+  <p>Is demo mein user switch. Assessment wahi behaviour maangta hai: connectivity gayi, records ruke; connectivity aayi, pending chale. Device par yahi signal <code>connectivity_plus</code> de sakta hai. Switch isliye hai taaki recording mein airplane mode ki zarurat na pade.</p>
+</div>
+
+<div class="q">
+  <p><b>Do pending points mein se pehla fail ho to doosra?</b></p>
+  <p>Pehla pending rehta hai. Sync agle par jaati hai. Agli baar phir se saari pending uthati hain. Ek fail poori queue ko hamesha ke liye nahi rokta.</p>
+</div>
+
+<div class="q">
+  <p><b>Test device par kyun nahi?</b></p>
+  <p>Rule HTTP status aur row status ka hai. Fake store aur fake client yeh rule bina emulator ke chalate hain. SQLite production path same repository methods use karta hai.</p>
+</div>
+
+<div class="warn">
+  <span class="label">Mat bolna</span>
+  Yeh mat kehna ki force-close ke baad bhi GPS background mein chalta rahega. Android force stop ke baad app ko khud start nahi karta. iOS har second ka GPS band app par promise nahi karta. Pending database rows ki baat karo, background magic ki nahi.
+</div>
+
+</body>
+</html>

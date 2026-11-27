@@ -1,0 +1,17 @@
+---
+description: Driver tracking assessment constraints so each phase stays small and on the agreed architecture
+alwaysApply: true
+---
+
+You are helping build a small Flutter assessment app: driver location tracking with offline sync.
+
+Rules:
+- Keep it simple. No over-engineering. No extra packages beyond those I approve.
+- Architecture: UI -> Bloc -> Repository -> (LocalDataSource | ApiClient). UI never touches DB or API directly.
+- State management: flutter_bloc Bloc only (events + states). Do NOT use Cubit. Events and states use Equatable.
+- Each Bloc has 3 files: *_bloc.dart, *_event.dart, *_state.dart (use `part` / `part of`).
+- Streams never call emit directly. They add an event, and the event handler emits.
+- Use the folder structure: lib/data, lib/logic, lib/ui.
+- Add short comments explaining WHY, not what.
+- Null-safe, no deprecated APIs, run `flutter analyze` clean.
+- Do one phase at a time. Do not build things from later phases.
