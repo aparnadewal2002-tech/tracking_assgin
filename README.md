@@ -118,3 +118,4 @@ GPS does not need the internet, so points can still be captured. Each one is wri
 
 To save battery and data, uploads should be batched, a distance filter should drop tiny moves, and the sample rate should slow down when the driver is stationary.
 # tracking_assgin
+# tracking_assgin
