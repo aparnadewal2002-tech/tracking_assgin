@@ -2,7 +2,7 @@
 
 Small Flutter assessment app: simulated GPS → SQLite-first storage → mock REST upload with retries and stable IDs. Built so a reviewer can follow the flow in one pass.
 
-**Stack:** Flutter · BLoC (events + states, no Cubit) · sqflite · connectivity_plus · in-memory mock API
+**Stack:** Flutter · material_ui · BLoC (events + states, no Cubit) · sqflite · connectivity_plus · in-memory mock API
 
 ---
 
