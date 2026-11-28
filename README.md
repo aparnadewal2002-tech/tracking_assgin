@@ -117,3 +117,4 @@ Significant-location-change monitoring can relaunch an app the system itself sus
 GPS does not need the internet, so points can still be captured. Each one is written to the local database immediately. Upload waits until connectivity returns: `connectivity_plus` while the app is open, WorkManager on Android, or `BGTaskScheduler` on iOS, with the same retry rules.
 
 To save battery and data, uploads should be batched, a distance filter should drop tiny moves, and the sample rate should slow down when the driver is stationary.
+# tracking_assgin
