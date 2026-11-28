@@ -19,6 +19,10 @@ class TrackingStopped extends TrackingEvent {
   const TrackingStopped();
 }
 
+class TrackingReset extends TrackingEvent {
+  const TrackingReset();
+}
+
 class LocationReceived extends TrackingEvent {
   const LocationReceived({required this.latitude, required this.longitude});
 

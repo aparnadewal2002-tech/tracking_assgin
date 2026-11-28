@@ -22,6 +22,7 @@ class StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -32,27 +33,130 @@ class StatusCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                Chip(label: Text(isTracking ? 'Tracking' : 'Stopped')),
-                Chip(
-                  avatar: Icon(
-                    isOnline ? Icons.cloud_done : Icons.cloud_off,
-                    size: 18,
-                  ),
-                  label: Text(isOnline ? 'Online' : 'Offline'),
+                _StatusChip(
+                  icon: isTracking
+                      ? Icons.gps_fixed_rounded
+                      : Icons.gps_off_rounded,
+                  label: isTracking ? 'Tracking' : 'Stopped',
+                  filled: isTracking,
+                ),
+                const _StatusChip(
+                  icon: Icons.directions_car_rounded,
+                  label: 'Car',
+                ),
+                _StatusChip(
+                  icon: isOnline
+                      ? Icons.cloud_done_rounded
+                      : Icons.cloud_off_rounded,
+                  label: isOnline ? 'Online' : 'Offline',
+                  filled: isOnline,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text('Pending: $pendingCount', style: theme.textTheme.titleMedium),
-            Text('Synced: $syncedCount', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _CountTile(
+                    icon: Icons.schedule_rounded,
+                    value: Text(
+                      'Pending: $pendingCount',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _CountTile(
+                    icon: Icons.check_circle_outline_rounded,
+                    value: Text(
+                      'Synced: $syncedCount',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             if (isSyncing) ...[
-              const SizedBox(height: 8),
-              Text('Syncing…', style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: scheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('Syncing…', style: theme.textTheme.bodyLarge),
+                ],
+              ),
             ],
             if (lastSyncMessage.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(lastSyncMessage, style: theme.textTheme.bodyMedium),
+              Text(
+                lastSyncMessage,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({
+    required this.icon,
+    required this.label,
+    this.filled = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final foreground = filled ? scheme.onPrimary : scheme.onSurface;
+    return Chip(
+      visualDensity: VisualDensity.compact,
+      avatar: Icon(icon, size: 18, color: foreground),
+      label: Text(label),
+      backgroundColor: filled ? scheme.primary : scheme.surfaceContainerHighest,
+      labelStyle: TextStyle(color: foreground),
+      side: BorderSide.none,
+    );
+  }
+}
+
+class _CountTile extends StatelessWidget {
+  const _CountTile({required this.icon, required this.value});
+
+  final IconData icon;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: scheme.primary),
+            const SizedBox(width: 8),
+            Flexible(child: value),
           ],
         ),
       ),

@@ -87,7 +87,7 @@ flutter test
 - GPS is a timer, not the device location. The path starts at 26.8467, 80.9462 and then takes a small random step.
 - `MockApiClient` lives in process memory. Accepted ids disappear when the process dies. SQLite does not.
 - The mock waits one second and fails about 20% of uploads unless a test sets `failureRate`.
-- There is no real HTTP server, no accounts, and no map.
+- There is no real HTTP server and no accounts. The map is OpenStreetMap, drawn with flutter_map.
 - Tracking runs only while the app is in the foreground. Background location is described below and is not implemented.
 
 ## Background GPS on Android and iOS

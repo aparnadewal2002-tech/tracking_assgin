@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../local/location_local_data_source.dart';
 import '../models/location_record.dart';
+import '../models/trip_cursor.dart';
 import '../remote/mock_api_client.dart';
 import '../services/connectivity_service.dart';
 
@@ -56,12 +57,30 @@ class LocationRepository {
     return _local.getAll();
   }
 
+  /// Drops every saved point. Used when the driver resets the demo trip.
+  Future<void> clearLocations() async {
+    await _local.clearAll();
+    _notify();
+  }
+
   Future<void> rememberSimulateOffline(bool value) {
     return _local.setSimulateOffline(value);
   }
 
   Future<bool> readSimulateOffline() {
     return _local.getSimulateOffline();
+  }
+
+  Future<void> saveTrip(TripCursor trip) {
+    return _local.saveTrip(trip);
+  }
+
+  Future<TripCursor> readTrip() {
+    return _local.readTrip();
+  }
+
+  Future<void> clearTrip() {
+    return _local.clearTrip();
   }
 
   Future<SyncResult> syncPending() async {

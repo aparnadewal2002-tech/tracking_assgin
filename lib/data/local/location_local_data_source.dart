@@ -2,6 +2,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/location_record.dart';
+import '../models/trip_cursor.dart';
 
 /// Local store for location samples.
 ///
@@ -103,6 +104,37 @@ class LocationLocalDataSource {
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
+  /// The drive cursor has to outlive a force-close, or the next open starts over.
+  Future<void> saveTrip(TripCursor trip) async {
+    await _put(_tripActiveKey, trip.active ? 1 : 0);
+    await _put(_tripIndexKey, trip.index);
+    await _put(_tripLatKey, (trip.latitude * 1000000).round());
+    await _put(_tripLngKey, (trip.longitude * 1000000).round());
+    await _put(_tripPickupKey, trip.reachedPickup ? 1 : 0);
+    await _put(_tripDoneKey, trip.reachedDestination ? 1 : 0);
+    await _put(_tripPausedKey, trip.paused ? 1 : 0);
+  }
+
+  Future<TripCursor> readTrip() async {
+    final active = await _read(_tripActiveKey);
+    if (active != 1) {
+      return TripCursor.inactive;
+    }
+    return TripCursor(
+      active: true,
+      index: await _read(_tripIndexKey) ?? 1,
+      latitude: (await _read(_tripLatKey) ?? 0) / 1000000,
+      longitude: (await _read(_tripLngKey) ?? 0) / 1000000,
+      reachedPickup: await _read(_tripPickupKey) == 1,
+      reachedDestination: await _read(_tripDoneKey) == 1,
+      paused: await _read(_tripPausedKey) == 1,
+    );
+  }
+
+  Future<void> clearTrip() {
+    return _put(_tripActiveKey, 0);
+  }
+
   Future<bool> getSimulateOffline() async {
     final rows = await _database.query(
       'settings',
@@ -116,9 +148,44 @@ class LocationLocalDataSource {
     }
     return rows.first['value'] == 1;
   }
+
+  Future<void> _put(String key, int value) {
+    return _database.insert('settings', {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<int?> _read(String key) async {
+    final rows = await _database.query(
+      'settings',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    final value = rows.first['value'];
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    return null;
+  }
 }
 
 const _simulateOfflineKey = 'simulate_offline';
+const _tripActiveKey = 'trip_active';
+const _tripIndexKey = 'trip_index';
+const _tripLatKey = 'trip_lat_e6';
+const _tripLngKey = 'trip_lng_e6';
+const _tripPickupKey = 'trip_pickup';
+const _tripDoneKey = 'trip_done';
+const _tripPausedKey = 'trip_paused';
 
 Future<void> _createLocations(Database db) {
   return db.execute('''
