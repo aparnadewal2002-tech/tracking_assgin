@@ -50,7 +50,7 @@ class GpsSimulator {
     _hasEmitted = true;
   }
 
-  /// A new point every second, so the glide along the road stays visible.
+  /// A new point every 3 seconds — calm enough to demo offline/sync mid-trip.
   Stream<({double lat, double lng})> start() {
     if (_timer != null) {
       return _points.stream;
@@ -72,7 +72,7 @@ class GpsSimulator {
 
   void _armPeriodic() {
     final generation = _generation;
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+    _timer = Timer.periodic(const Duration(seconds: 3), (_) {
       if (generation != _generation) {
         return;
       }
@@ -85,7 +85,8 @@ class GpsSimulator {
       return;
     }
     if (_hasEmitted) {
-      var remaining = 0.0012;
+      // ~3× the old 1s step so trip length stays similar at a 3s interval.
+      var remaining = 0.0036;
       while (remaining > 1e-9 && _index < TripRoute.points.length) {
         final target = TripRoute.points[_index];
         final dLat = target.$1 - _lat;

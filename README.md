@@ -1,77 +1,105 @@
-# Driver location tracking
+# Driver Location Tracking & Offline Sync
 
-A small Flutter app that records a driver's position, keeps those points on the phone when the network is down, and uploads them when the connection returns. GPS is simulated, and the server is an in-memory fake, so the whole flow can be demoed without a backend or a location fix.
+Small Flutter assessment app: simulated GPS → SQLite-first storage → mock REST upload with retries and stable IDs. Built so a reviewer can follow the flow in one pass.
 
-## Features
+**Stack:** Flutter · BLoC (events + states, no Cubit) · sqflite · connectivity_plus · in-memory mock API
 
-- Start and stop tracking. A new point is produced every 3 seconds.
-- Each point is written to SQLite before any upload is attempted.
-- Pending points survive an app restart.
-- An in-app **Simulate offline** switch, saved across restarts.
-- Automatic sync when the app is online again, plus a **Sync Now** button.
-- Failed uploads stay on disk, retry with a longer wait each time, and are never deleted just because the server failed.
-- The same point id is never stored twice on the fake server.
+---
+
+## Assessment checklist
+
+| Requirement | Status | Where to look |
+|-------------|--------|---------------|
+| 1. Location tracking (start/stop, GPS updates, status + list) | Done | `lib/logic/tracking/`, `lib/data/services/gps_simulator.dart`, `lib/ui/home_screen.dart` |
+| 2. Offline storage (save when offline, survive restart) | Done | `lib/data/local/location_local_data_source.dart` |
+| 3. Auto sync, retries, no duplicate submissions | Done | `lib/logic/sync/`, `lib/data/repositories/location_repository.dart`, `lib/data/remote/mock_api_client.dart` |
+| 4. Maintainable architecture (UI / logic / data) | Done | `lib/ui` → `lib/logic` → `lib/data` |
+| 5. Automated tests | Done | `test/location_repository_test.dart`, `test/sync_bloc_test.dart` |
+| 6. Background GPS explanation | Done | [Background GPS](#background-gps-on-android-and-ios) below |
+
+Extras for the demo (not required by the brief): splash, order accept prompt, live OpenStreetMap route, Android foreground-service keep-alive while tracking.
+
+---
 
 ## Setup
 
-Use Flutter 3.47 or newer (Dart 3.13). This project will not resolve on older SDKs.
+Flutter **3.47+** / Dart **3.13+** (see `pubspec.yaml` SDK constraint).
 
 ```bash
 flutter pub get
 flutter run
 flutter test
+flutter analyze
 ```
 
-`flutter analyze` should report no issues.
+---
 
 ## How to demo
 
-1. Tap **Start Tracking**. Points show up newest first and turn green after they sync.
-2. Turn on **Simulate offline**. New points stay orange (pending).
-3. Force-stop the app and open it again. The orange points are still there, and the switch is still on.
-4. Turn **Simulate offline** off. Those points sync on their own. You do not need **Sync Now**.
+1. Tap **Start Tracking**. A point is produced every **3 seconds**. Newest points appear first; they turn green after sync.
+2. Turn on **Simulate offline**. New points stay orange (pending). The switch is saved in SQLite.
+3. Force-stop the app and open it again. Orange points are still there, and **Simulate offline** is still on.
+4. Turn **Simulate offline** off (or tap **Sync Now**). Pending points upload automatically.
 
-About one upload in five fails on purpose (`failureRate` is 0.2). A failed row shows a retry count, then goes green after a later attempt.
+About one upload in five fails on purpose (`MockApiClient.failureRate = 0.2`). A failed row shows a retry count, then goes green after a later attempt.
+
+---
 
 ## Architecture
 
 The screen never talks to SQLite or the fake API. It sends events and draws states.
 
-```text
-HomeScreen
-  |  events (start, stop, sync, simulate offline)
-  v
-TrackingBloc          SyncBloc
-  |                     |
-  v                     v
-LocationRepository  ----+----  the only type that sees both disk and network
-  |                          |
-  v                          v
-LocationLocalDataSource    MockApiClient
-(sqflite)                  (in-memory fake)
+```mermaid
+flowchart LR
+  UI[HomeScreen] --> TrackingBloc
+  UI --> SyncBloc
+  TrackingBloc --> Repo[LocationRepository]
+  SyncBloc --> Repo
+  Repo --> Local[LocationLocalDataSource]
+  Repo --> API[MockApiClient]
 ```
 
-BLoC is used with events and states, not Cubit. Every button and every GPS tick is an event, so the path from tap to database row is easy to follow and to test. Streams do not emit states themselves. The GPS timer and the connectivity stream call `add(...)`, and the event handler emits.
+```text
+lib/
+  ui/       screens + widgets
+  logic/    TrackingBloc, SyncBloc (+ splash/order for demo polish)
+  data/     models, sqflite, mock API, repository, GPS + connectivity
+```
 
-`main.dart` builds the data objects once and passes them in. There is no service locator.
+BLoC uses events and states (Equatable), not Cubit. Streams never call `emit` — the GPS timer and connectivity stream call `add(...)`, and the handler emits. `main.dart` builds dependencies once and passes them in (no service locator).
 
-## Offline-first and duplicate prevention
+---
 
-A point is saved locally first, with a UUID created at that moment. The id does not change later.
+## Runtime flow
 
-- If the phone is offline, the row stays `pending`.
-- If the upload succeeds, the row is marked synced.
-- If the upload fails, or the app never sees the success, the row stays pending and the same id is sent again.
-- SQLite ignores a second insert of an id that is already there (`ConflictAlgorithm.ignore`).
-- The fake server keeps a set of accepted ids. A repeat POST increments `duplicateAttempts` and does not add a second copy.
+```mermaid
+flowchart TD
+  start[StartTracking] --> gps[GpsSimulator tick every 3s]
+  gps --> save[Save UUID row to SQLite first]
+  save --> online{Online?}
+  online -->|no| pending[Stay pending]
+  online -->|yes| upload[MockApiClient.upload]
+  upload -->|ok| synced[Mark synced]
+  upload -->|fail| retry[Backoff 2s then 4s then 8s]
+  pending --> reconnect[Connectivity returns or Sync Now]
+  reconnect --> upload
+```
 
-That is why a lost response cannot create two locations for one sample.
+### Offline-first and duplicate prevention
 
-## Retry strategy
+A point is saved locally first, with a **UUID created at that moment**. The id never changes.
 
-After a failed sync, if points are still pending and the app is online, the next try waits `1 << attempt` seconds: 2s, then 4s, then 8s. It stops after 3 attempts or if the app is offline.
+- Offline → row stays `pending`
+- Upload success → row marked synced
+- Upload fail / lost response → row stays pending; same id is sent again
+- SQLite uses `ConflictAlgorithm.ignore` on duplicate ids
+- Mock server keeps a set of accepted ids; a repeat POST increments `duplicateAttempts` and does not store a second copy
 
-Waiting longer each time gives a struggling server room to recover and avoids burning battery on a tight retry loop. Synced rows are not sent again. A later sync only reads pending rows, 20 at a time.
+### Retry strategy
+
+After a failed sync, while points are pending and the app is online, the next try waits `1 << attempt` seconds: **2s → 4s → 8s**, then stops after 3 attempts. Synced rows are not sent again. Sync reads pending rows **20 at a time**.
+
+---
 
 ## Testing
 
@@ -79,43 +107,43 @@ Waiting longer each time gives a struggling server room to recover and avoids bu
 flutter test
 ```
 
-- `test/location_repository_test.dart` uses an in-memory database, a mocked connectivity service, and the real `MockApiClient` with `failureRate` set to 0 or 1. It covers offline save, a successful sync, a failed upload that stays pending, and a repeated id that the server stores once.
-- `test/sync_bloc_test.dart` checks that coming online calls `syncPending` and moves `isSyncing` from true back to false.
+| File | Covers |
+|------|--------|
+| `test/location_repository_test.dart` | Offline save, successful sync, failed upload + retry count, duplicate id on the mock server |
+| `test/sync_bloc_test.dart` | Coming online calls `syncPending` and clears `isSyncing` |
+| `test/widget_test.dart` | Status card labels; pending tile + retry count |
+
+---
 
 ## Assumptions and limitations
 
-- GPS is a timer, not the device location. The path starts at 26.8467, 80.9462 and then takes a small random step.
-- `MockApiClient` lives in process memory. Accepted ids disappear when the process dies. SQLite does not.
-- The mock waits one second and fails about 20% of uploads unless a test sets `failureRate`.
-- There is no real HTTP server and no accounts. The map is OpenStreetMap, drawn with flutter_map.
-- Tracking runs only while the app is in the foreground. Background location is described below and is not implemented.
+- GPS is a timer along a fixed Lucknow route (`lib/data/trip_route.dart`), not device location.
+- `MockApiClient` is in-process memory. Accepted ids reset when the process dies; SQLite does not.
+- There is no real HTTP server and no accounts.
+- Simulated GPS and pending sync are the assessment focus. A light native keep-alive runs while tracking is on (Android foreground notification / iOS location updates) so minimize/lock does not immediately kill the process. **Force-close still ends tracking**; points and the trip cursor remain on disk for the next launch. Full production background GPS is described below and is not required by the brief.
+
+---
 
 ## Background GPS on Android and iOS
 
-This build does not run tracking after the user leaves the app. A production driver app would, and the platform rules are different on each side.
+This section is the brief’s written explanation (actual production background tracking is not required).
 
 ### Android
 
-Tracking that must continue with the screen off belongs in a foreground service, with a notification the driver can see (for example through `flutter_background_service`, or geolocator's foreground notification). That is what keeps the process from being treated as an idle background app.
+Continuous tracking with the screen off belongs in a **foreground service** with a visible notification (e.g. `flutter_background_service` or geolocator’s foreground notification). That keeps the process from being treated as an idle background app.
 
-The permission sequence is: fine location first, then background location on Android 10 and newer, and the location foreground-service permission on Android 14.
+Permission sequence: fine location → background location (Android 10+) → location foreground-service permission (Android 14+).
 
-Many phones (Xiaomi, Oppo, and similar) still kill the service under aggressive battery saving. The app has to send the driver to the system screen where that restriction can be turned off. There is no reliable API that does it for them.
-
-If the driver swipes the app away, some OEMs kill the service anyway. `START_STICKY` asks the system to recreate it, a boot receiver can start it again after reboot, and WorkManager can still run a periodic sync if live tracking was killed.
+Aggressive OEMs (Xiaomi, Oppo, etc.) may still kill the service; the driver must disable battery restrictions in system settings. After swipe-away, `START_STICKY`, a boot receiver, and **WorkManager** for periodic sync cover recovery when live tracking was killed.
 
 ### iOS
 
-The app needs the Location updates background mode, `allowsBackgroundLocationUpdates`, and Always permission, with clear `Info.plist` purpose strings.
+Needs the **Location updates** background mode, `allowsBackgroundLocationUpdates`, Always permission, and clear `Info.plist` purpose strings.
 
-Significant-location-change monitoring can relaunch an app the system itself suspended or terminated. If the driver force-quits the app, iOS will not resume ordinary background location. Only significant-change or region monitoring can wake it, so the trail can have gaps. The practical instruction is to leave the app running during a trip.
+**Significant-location-change** can relaunch an app the system suspended or terminated. If the driver **force-quits**, iOS will not resume ordinary background location — only significant-change or region monitoring can wake it, so gaps are expected. Practical guidance: leave the app running during a trip.
 
-`distanceFilter` and a coarser accuracy setting cut battery use when the vehicle is stopped or moving slowly.
+Use `distanceFilter` and coarser accuracy when stopped or moving slowly to save battery.
 
 ### When the network drops
 
-GPS does not need the internet, so points can still be captured. Each one is written to the local database immediately. Upload waits until connectivity returns: `connectivity_plus` while the app is open, WorkManager on Android, or `BGTaskScheduler` on iOS, with the same retry rules.
-
-To save battery and data, uploads should be batched, a distance filter should drop tiny moves, and the sample rate should slow down when the driver is stationary.
-# tracking_assgin
-# tracking_assgin
+GPS does not need the internet. Write each point to the local database immediately. Upload when connectivity returns (`connectivity_plus` while open; WorkManager / `BGTaskScheduler` in production), with the same retry and stable-id rules. Batch uploads, drop tiny moves with a distance filter, and slow the sample rate when stationary.

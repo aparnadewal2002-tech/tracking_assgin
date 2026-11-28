@@ -42,6 +42,10 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     if (isClosed) {
       return;
     }
+    // Demo switch must survive restart; apply before the first online check.
+    final simulateOffline = await _repository.readSimulateOffline();
+    _connectivity.forceOffline = simulateOffline;
+    _api.simulateOffline = simulateOffline;
     _onlineSub = _connectivity.onlineStream.listen((isOnline) {
       add(ConnectivityChanged(isOnline));
     });
@@ -57,9 +61,13 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
       state.copyWith(
         pendingCount: pendingCount,
         isOnline: isOnline,
-        simulateOffline: _connectivity.forceOffline,
+        simulateOffline: simulateOffline,
       ),
     );
+    // Connectivity stream does not emit the current value; sync pending now.
+    if (isOnline && pendingCount > 0) {
+      add(const SyncRequested());
+    }
   }
 
   void _onConnectivityChanged(

@@ -9,6 +9,9 @@ class StatusCard extends StatelessWidget {
     required this.syncedCount,
     required this.isSyncing,
     required this.lastSyncMessage,
+    this.simulateOffline = false,
+    this.onSimulateOfflineChanged,
+    this.onSyncNow,
     super.key,
   });
 
@@ -18,6 +21,9 @@ class StatusCard extends StatelessWidget {
   final int syncedCount;
   final bool isSyncing;
   final String lastSyncMessage;
+  final bool simulateOffline;
+  final ValueChanged<bool>? onSimulateOfflineChanged;
+  final VoidCallback? onSyncNow;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +83,28 @@ class StatusCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (onSimulateOfflineChanged != null) ...[
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Simulate offline'),
+                subtitle: const Text('Keep points pending without turning Wi‑Fi off'),
+                value: simulateOffline,
+                onChanged: onSimulateOfflineChanged,
+              ),
+            ],
+            if (onSyncNow != null) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: isSyncing ? null : onSyncNow,
+                  icon: const Icon(Icons.cloud_upload_outlined),
+                  label: const Text('Sync Now'),
+                ),
+              ),
+            ],
             if (isSyncing) ...[
               const SizedBox(height: 12),
               Row(
