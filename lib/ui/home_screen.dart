@@ -165,13 +165,6 @@ class _Summary extends StatelessWidget {
           syncedCount: tracking.syncedCount,
           isSyncing: sync.isSyncing,
           lastSyncMessage: sync.lastSyncMessage,
-          simulateOffline: sync.simulateOffline,
-          onSimulateOfflineChanged: (value) {
-            context.read<SyncBloc>().add(SimulateOfflineToggled(value));
-          },
-          onSyncNow: () {
-            context.read<SyncBloc>().add(const SyncRequested());
-          },
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
