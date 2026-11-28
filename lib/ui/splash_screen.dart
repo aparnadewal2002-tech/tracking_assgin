@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// First screen. Branding only — readiness comes from the splash bloc.
 class SplashScreen extends StatelessWidget {

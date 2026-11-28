@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Summary of tracking and sync. Values come from bloc state.
 class StatusCard extends StatelessWidget {
