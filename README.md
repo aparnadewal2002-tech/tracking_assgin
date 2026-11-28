@@ -50,13 +50,13 @@ About one upload in five fails on purpose (`MockApiClient.failureRate = 0.2`). A
 The screen never talks to SQLite or the fake API. It sends events and draws states.
 
 ```mermaid
-flowchart LR
-  UI[HomeScreen] --> TrackingBloc
-  UI --> SyncBloc
-  TrackingBloc --> Repo[LocationRepository]
+graph LR
+  UI["HomeScreen"] --> TrackingBloc["TrackingBloc"]
+  UI --> SyncBloc["SyncBloc"]
+  TrackingBloc --> Repo["LocationRepository"]
   SyncBloc --> Repo
-  Repo --> Local[LocationLocalDataSource]
-  Repo --> API[MockApiClient]
+  Repo --> LocalDS["LocationLocalDataSource"]
+  Repo --> MockAPI["MockApiClient"]
 ```
 
 ```text
@@ -73,15 +73,15 @@ BLoC uses events and states (Equatable), not Cubit. Streams never call `emit` â€
 ## Runtime flow
 
 ```mermaid
-flowchart TD
-  start[StartTracking] --> gps[GpsSimulator tick every 3s]
-  gps --> save[Save UUID row to SQLite first]
-  save --> online{Online?}
-  online -->|no| pending[Stay pending]
-  online -->|yes| upload[MockApiClient.upload]
-  upload -->|ok| synced[Mark synced]
-  upload -->|fail| retry[Backoff 2s then 4s then 8s]
-  pending --> reconnect[Connectivity returns or Sync Now]
+graph TD
+  startNode["StartTracking"] --> gps["GpsSimulator tick every 3s"]
+  gps --> save["Save UUID row to SQLite first"]
+  save --> online{"Online?"}
+  online -->|no| pending["Stay pending"]
+  online -->|yes| upload["MockApiClient.upload"]
+  upload -->|ok| synced["Mark synced"]
+  upload -->|fail| retry["Backoff 2s / 4s / 8s"]
+  pending --> reconnect["Connectivity returns or Sync Now"]
   reconnect --> upload
 ```
 
